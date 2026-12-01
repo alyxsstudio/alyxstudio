@@ -1458,7 +1458,7 @@
   }
   function withEditor(fn) {
     if (window.AlyxEditor) return fn();
-    loadScript(ROOT + "assets/js/editor.js?v=10").then(function () { if (window.AlyxEditor) fn(); });
+    loadScript(ROOT + "assets/js/editor.js?v=11").then(function () { if (window.AlyxEditor) fn(); });
   }
   function withJournal(fn) {
     withEditor(function () {
@@ -1607,11 +1607,11 @@
     if (NEEDS_CHECK) {
       // make sure this sign-in can really change the site before showing the editing tools
       var tk = ghToken();
-      fetch("https://api.github.com/repos/alyxsstudio/alyxsstudio", { headers: { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" }, cache: "no-store" })
+      fetch("https://api.github.com/repos/" + (function () { try { return localStorage.getItem("alyx-repo") || "alyxsstudio/alyxsstudio"; } catch (e) { return "alyxsstudio/alyxsstudio"; } })(), { headers: { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" }, cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : { status: r.status }; })
         .then(function (j) {
           if (j && j.permissions && j.permissions.push) {
-            try { localStorage.setItem("alyx-ok", JSON.stringify({ m: tokenMark(tk), t: Date.now() })); } catch (e) {}
+            try { localStorage.setItem("alyx-ok", JSON.stringify({ m: tokenMark(tk), t: Date.now() })); if (j.full_name) localStorage.setItem("alyx-repo", j.full_name); } catch (e) {}
             location.reload();
           } else if (j && (j.status === 401 || j.status === 403 || j.permissions)) {
             withEditor(function () { window.AlyxEditor.signIn(function () { location.reload(); }, editorCtx(), "Your sign-in has expired or can't change this site. Sign in again to edit."); });

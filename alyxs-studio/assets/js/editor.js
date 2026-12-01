@@ -3,7 +3,10 @@
    with the same sign-in as /admin; GitHub then publishes the site in about a minute. */
 (function () {
   "use strict";
-  var REPO = "alyxsstudio/alyxsstudio";   // owner/repository on GitHub
+  // owner/repository on GitHub. The account was renamed (alyxsstudio → alyxstudio); GitHub forwards the old name,
+  // and the page asks GitHub once for the current name and remembers it, so editing keeps working either way.
+  var OLD_REPO = "alyxsstudio/alyxsstudio";
+  var REPO = (function () { try { return localStorage.getItem("alyx-repo") || OLD_REPO; } catch (e) { return OLD_REPO; } })();
   var BRANCH = "main";
   var BASE = "alyxs-studio/";             // the website's folder inside the repository
   var API = "https://api.github.com";
@@ -38,8 +41,30 @@
     } catch (e) {}
     try { return localStorage.getItem("alyx-gh-token") || ""; } catch (e) { return ""; }
   }
+  var resolving = null;
+  function resolveRepo() {
+    if (resolving) return resolving;
+    var get = function (name) {
+      var h = { Accept: "application/vnd.github+json" }; if (token()) h.Authorization = "Bearer " + token();
+      return fetch(API + "/repos/" + name, { headers: h, cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; });
+    };
+    resolving = get(REPO).then(function (j) { return j || (REPO !== OLD_REPO ? get(OLD_REPO) : null); }).then(function (j) {
+      if (j && j.full_name && j.full_name !== REPO) {
+        REPO = j.full_name; DREPO = REPO.split("/")[0] + "/studio-drafts";
+        try { localStorage.setItem("alyx-repo", REPO); } catch (e) {}
+      }
+    }).catch(function () {});
+    return resolving;
+  }
+  // paths made with an old name are sent to the current one
+  function current(path) {
+    return path.split("/repos/" + OLD_REPO + "/").join("/repos/" + REPO + "/").split("/repos/" + OLD_REPO.split("/")[0] + "/studio-drafts").join("/repos/" + DREPO);
+  }
   function gh(path, opts) {
     opts = opts || {};
+    return resolveRepo().then(function () { return ghNow(current(path), opts); });
+  }
+  function ghNow(path, opts) {
     return fetch(API + path, {
       method: opts.method || "GET",
       headers: { Authorization: "Bearer " + token(), Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
