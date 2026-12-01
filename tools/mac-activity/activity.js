@@ -7,7 +7,7 @@ ObjC.import("Foundation");
 var app = Application.currentApplication();
 app.includeStandardAdditions = true;
 
-var REPO = "alyxstudio/studio-drafts";   // the account was renamed from alyxsstudio (GitHub forwards the old name)
+var REPO = "alyxsstudio/studio-drafts";
 var DIR = $.NSHomeDirectory().js + "/Library/Application Support/AlyxActivity";
 var IDLE_AFTER = 300;   // seconds without keyboard or mouse = a break
 var SYNC_EVERY = 10;    // minutes

@@ -1205,7 +1205,7 @@
   // the chapters as they were last published, with any newer unpublished drafts from the writing page
   function fetchSerial(m) {
     var project = m.project;
-    var REPO = "alyxsstudio/alyxsstudio", API = "https://api.github.com/repos/" + REPO, BASE = "alyxs-studio/content/";
+    var REPO = "alyxsstudio/alyxstudio", API = "https://api.github.com/repos/" + REPO, BASE = "alyxs-studio/content/";
     var getJ = function (u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("GitHub " + r.status); return r.json(); }); };
     var list = function (ref) { return getJ(API + "/contents/" + BASE + "entries?ref=" + ref).then(function (a) { return (a || []).filter(function (f) { return f.name.indexOf(project + "-") === 0; }); }); };
     var known = m.commit ? Promise.resolve({ ref: m.commit, files: m.files.map(function (n) { return { name: n + ".json", path: BASE + "entries/" + n + ".json" }; }) }) : null;

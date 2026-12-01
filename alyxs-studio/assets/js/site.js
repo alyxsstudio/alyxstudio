@@ -1458,7 +1458,7 @@
   }
   function withEditor(fn) {
     if (window.AlyxEditor) return fn();
-    loadScript(ROOT + "assets/js/editor.js?v=11").then(function () { if (window.AlyxEditor) fn(); });
+    loadScript(ROOT + "assets/js/editor.js?v=12").then(function () { if (window.AlyxEditor) fn(); });
   }
   function withJournal(fn) {
     withEditor(function () {
@@ -1469,7 +1469,7 @@
   function withWriter(fn) {
     withEditor(function () {
       if (window.AlyxWriter && window.AlyxAnalyze) return fn();
-      Promise.all([loadScript(ROOT + "assets/js/analyze.js?v=6"), loadScript(ROOT + "assets/js/writer.js?v=22")]).then(function () { if (window.AlyxWriter) fn(); });
+      Promise.all([loadScript(ROOT + "assets/js/analyze.js?v=6"), loadScript(ROOT + "assets/js/writer.js?v=23")]).then(function () { if (window.AlyxWriter) fn(); });
     });
   }
   function withInspo(fn) {
@@ -1607,7 +1607,7 @@
     if (NEEDS_CHECK) {
       // make sure this sign-in can really change the site before showing the editing tools
       var tk = ghToken();
-      fetch("https://api.github.com/repos/" + (function () { try { return localStorage.getItem("alyx-repo") || "alyxsstudio/alyxsstudio"; } catch (e) { return "alyxsstudio/alyxsstudio"; } })(), { headers: { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" }, cache: "no-store" })
+      fetch("https://api.github.com/repos/" + (function () { try { return localStorage.getItem("alyx-repo") || "alyxsstudio/alyxstudio"; } catch (e) { return "alyxsstudio/alyxstudio"; } })(), { headers: { Authorization: "Bearer " + tk, Accept: "application/vnd.github+json" }, cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : { status: r.status }; })
         .then(function (j) {
           if (j && j.permissions && j.permissions.push) {

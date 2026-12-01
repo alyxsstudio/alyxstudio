@@ -3,10 +3,10 @@
    with the same sign-in as /admin; GitHub then publishes the site in about a minute. */
 (function () {
   "use strict";
-  // owner/repository on GitHub. The account was renamed (alyxsstudio → alyxstudio); GitHub forwards the old name,
-  // and the page asks GitHub once for the current name and remembers it, so editing keeps working either way.
+  // owner/repository on GitHub. The repository was renamed (alyxsstudio → alyxstudio, Dec 2026); GitHub forwards
+  // the old name, and the page also asks GitHub once for the current name and remembers it, so editing keeps working.
   var OLD_REPO = "alyxsstudio/alyxsstudio";
-  var REPO = (function () { try { return localStorage.getItem("alyx-repo") || OLD_REPO; } catch (e) { return OLD_REPO; } })();
+  var REPO = (function () { try { return localStorage.getItem("alyx-repo") || "alyxsstudio/alyxstudio"; } catch (e) { return "alyxsstudio/alyxstudio"; } })();
   var BRANCH = "main";
   var BASE = "alyxs-studio/";             // the website's folder inside the repository
   var API = "https://api.github.com";
